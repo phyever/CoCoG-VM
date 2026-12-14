@@ -37,6 +37,32 @@ python -m pip install -r tools/requirements.txt
 python -m unittest discover -s tools
 ```
 
+### Example using synthetic responses
+
+Run the end-to-end TCC example after installing the dependencies above:
+
+```sh
+python tools/tcc_transfer_example.py --output tcc_example.json
+python tools/tcc_transfer_example.py --noise gumbel
+```
+
+The script creates two ten-option conditions with different synthetic cosine
+similarity matrices and simulates responses with a shared sensitivity. It fits
+one sensitivity per model using only the source-condition responses and
+transfers each estimate unchanged to the held-out condition. The comparison
+model uses a linear function of circular distance in both conditions.
+
+The JSON report lists the generating sensitivity, the source fit, and the
+negative log likelihood per trial in each condition. A positive held-out gain
+indicates that the synthetic cosine model had lower held-out negative log
+likelihood. The data are generated from that model, making this a workflow
+check rather than an empirical comparison. The script uses no participant data.
+
+To adapt the example, supply one target-by-candidate similarity matrix and
+one equally shaped integer response-count matrix per condition. Match the row
+and column order to the target and response image indices, respectively, and
+keep the similarity scale consistent across conditions for parameter transfer.
+
 ## Citation
 
 If you use this dataset, please cite the associated paper or project page. (Add citation details here.)
