@@ -63,6 +63,27 @@ one equally shaped integer response-count matrix per condition. Match the row
 and column order to the target and response image indices, respectively, and
 keep the similarity scale consistent across conditions for parameter transfer.
 
+### Synthetic geometry sensitivity example
+
+```sh
+python tools/tcc_geometry_example.py --outdir geometry_results
+python tools/tcc_geometry_example.py --noise gumbel --outdir geometry_results
+```
+
+The script holds sensitivity and the shared component of the cosine
+representation fixed. It compares a uniformly spaced ten-option wheel with
+increasing local clustering and increasing similarity between one adjacent pair.
+The positions lie on a circle in each scenario, so the resulting cosine matrices
+come from valid unit-vector embeddings.
+
+The summary CSV reports mean and minimum pairwise cosine distance, mean and
+target-specific extremes of correct-choice probability, and the mean
+total-variation distance from the uniform wheel's choice distributions. The
+predictions CSV gives every target-response probability and its signed wheel
+offset. The simulation illustrates sensitivity to hypothetical geometries.
+It uses no observed responses and cannot estimate the effect of stimulus
+screening or predict how participants would respond to discarded stimuli.
+
 ## Citation
 
 If you use this dataset, please cite the associated paper or project page. (Add citation details here.)
