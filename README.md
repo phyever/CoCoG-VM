@@ -20,6 +20,23 @@ This repository contains image families and related state/exemplar data organize
 - This repository is large and may take time to clone and push.
 - Consider Git LFS if you plan to add large binary assets.
 
+## Stimulus validation and TCC choice probabilities
+
+From the repository root, create a CSV inventory of the numbered stimulus images:
+
+```sh
+python tools/stimulus_inventory.py --output stimulus_inventory.csv --sha256
+```
+
+The inventory uses repository-relative paths and checks that each wheel has one image at each index from 0 to 9. The optional SHA-256 column identifies exact file contents. The embedding-generated exemplar and state folders each contain the 70 object categories used in the formal Experiment 2 trials.
+
+`tools/tcc_choice.py` provides Gaussian and Gumbel (softmax) TCC choice probabilities for a supplied target-by-candidate similarity matrix and sensitivity parameter. It can be used to check model calculations on new similarity matrices. It contains no participant data or fitted parameters. The full study fitting pipeline is outside the scope of these utilities.
+
+```sh
+python -m pip install -r tools/requirements.txt
+python -m unittest discover -s tools
+```
+
 ## Citation
 
 If you use this dataset, please cite the associated paper or project page. (Add citation details here.)
