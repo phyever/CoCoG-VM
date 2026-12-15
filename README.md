@@ -6,6 +6,10 @@ A dataset for visual memory research built on the CoCoG image families.
 
 This repository contains image families and related state/exemplar data organized for visual memory experiments. The data are arranged into semantic categories and morph families to support stimulus selection and controlled comparisons.
 
+## Checking a morph wheel
+
+Use the [wheel screening example](examples/wheel_screening/README.md) to review neighboring similarities, abrupt changes, near duplicates, unusual images and circular ordering. The diagnostics use images or arrays only. They were developed after data collection and do not reconstruct the original screening thresholds.
+
 ## Repository structure
 
 - `exemplar-state/`
