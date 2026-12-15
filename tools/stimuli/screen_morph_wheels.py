@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
-from wheel_quality import assess, I, J
+from tools.stimuli.wheel_quality import assess, I, J
 
 
 def demos():

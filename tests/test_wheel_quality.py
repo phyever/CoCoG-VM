@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
-from wheel_quality import assess, distances, fidelity
-from screen_morph_wheels import demos, image_paths
+from tools.stimuli.wheel_quality import assess, distances, fidelity
+from tools.stimuli.screen_morph_wheels import demos, image_paths
 from tempfile import TemporaryDirectory
 from pathlib import Path
 

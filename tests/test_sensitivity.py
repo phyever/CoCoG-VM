@@ -2,10 +2,10 @@ from pathlib import Path
 import tempfile
 import unittest
 import numpy as np
-from build_similarity import bundle
-from sensitivity import (LINEAR, folds_for, load_trials, paired_arrays, summarize,
+from tools.representations.build_similarity import bundle
+from tools.sensitivity.sensitivity import (LINEAR, folds_for, load_trials, paired_arrays, summarize,
                          table, transfer)
-from tcc_choice import choice_probabilities
+from tools.tcc.tcc_choice import choice_probabilities
 
 
 class SensitivityTests(unittest.TestCase):

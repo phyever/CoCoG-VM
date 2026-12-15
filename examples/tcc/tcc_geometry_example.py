@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tcc_choice import choice_probabilities
+from tools.tcc.tcc_choice import choice_probabilities
 
 
 def wheel_angles(size, scenario, severity):

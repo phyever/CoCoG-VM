@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from scipy.special import ndtr
 
-from tcc_choice import choice_probabilities
+from tools.tcc.tcc_choice import choice_probabilities
 
 
 class ChoiceProbabilityTests(unittest.TestCase):

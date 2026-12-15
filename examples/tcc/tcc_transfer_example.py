@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import minimize_scalar
 
-from tcc_choice import choice_probabilities
+from tools.tcc.tcc_choice import choice_probabilities
 
 
 def wheel_similarity(size, shared_component, spacing_jitter):

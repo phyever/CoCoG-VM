@@ -5,8 +5,8 @@ This is a retrospective diagnostic and a template for future studies. Original E
 From the repository root, install the packages in `tools/requirements.txt` and run
 
 ```sh
-python tools/screen_morph_wheels.py --demo --config examples/wheel_screening/demo.json --output results/demo
-python -m unittest discover -s tools
+python -m tools.stimuli.screen_morph_wheels --demo --config examples/wheel_screening/demo.json --output results/demo
+python -m unittest discover -s tests
 ```
 
 The regular wheel should have no flags. The three other wheels illustrate an almost repeated image, a swap that breaks local ordering, and an isolated image. To draw a distance matrix and adjacent similarity curve for each wheel, install Matplotlib and add `--plot`.
@@ -16,15 +16,15 @@ The regular wheel should have no flags. The three other wheels illustrate an alm
 Use one numeric NumPy .npy file per wheel under an input directory. Index images from 0 to 9 in generation order. Keep the output in a separate directory. With no configuration, the script reports descriptive metrics and flags coincident vectors only.
 
 ```sh
-python tools/screen_morph_wheels.py --input embeddings --kind embedding --output results/features
-python tools/screen_morph_wheels.py --input matrices --kind similarity --output results/matrices
-python tools/screen_morph_wheels.py --input morph --kind images --skip-empty --encoder /path/to/image_encoder --output results/images
+python -m tools.stimuli.screen_morph_wheels --input embeddings --kind embedding --output results/features
+python -m tools.stimuli.screen_morph_wheels --input matrices --kind similarity --output results/matrices
+python -m tools.stimuli.screen_morph_wheels --input morph --kind images --skip-empty --encoder /path/to/image_encoder --output results/images
 ```
 
 - Embeddings have ten rows, one nonzero vector per image. The program normalizes each row before computing cosine similarity.
 - Similarity and distance inputs are symmetric 10-by-10 cosine matrices with diagonals of one and zero, respectively. Distances equal one minus similarity.
 - Image mode reads folders containing one file per index 0 through 9 (JPEG, PNG or WebP, including mixed formats). It needs Pillow, PyTorch, Transformers and safetensors. Use the local CLIP vision checkpoint from h94/IP-Adapter, revision 0859e80, models/image_encoder, with the default Transformers 4.57.6 CLIPImageProcessor. This is the encoder used for retrospective checks. The code does not download weights.
-- The Python helper `wheel_quality.fidelity(target, observed)` computes Pearson correlations separately for two matched concept axes using two 10-by-2 coordinate arrays. A constant axis gives None. This optional check requires actual intended coordinates.
+- The Python helper `tools.stimuli.wheel_quality.fidelity(target, observed)` computes Pearson correlations separately for two matched concept axes using two 10-by-2 coordinate arrays. A constant axis gives None. This optional check requires actual intended coordinates.
 
 ## Interpreting the reports
 

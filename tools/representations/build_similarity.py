@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import numpy as np
 from scipy.io import savemat
-from screen_morph_wheels import images
-from wheel_quality import distances
+from tools.stimuli.screen_morph_wheels import images
+from tools.stimuli.wheel_quality import distances
 
 
 def project(features, checkpoint, normalize):

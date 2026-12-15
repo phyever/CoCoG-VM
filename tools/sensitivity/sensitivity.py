@@ -5,8 +5,8 @@ from collections import defaultdict
 from pathlib import Path
 import numpy as np
 from scipy.special import log_ndtr, logsumexp, roots_hermitenorm
-from wheel_quality import distances, I, J, PAIRS
-from screen_morph_wheels import write_csv
+from tools.stimuli.wheel_quality import distances, I, J, PAIRS
+from tools.stimuli.screen_morph_wheels import write_csv
 
 E2 = [("exemplar", "state")]
 E3 = [("animal_cotton_clothing_plant", "food_decorative_greens"),

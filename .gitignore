@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+/demo/
+/work/
+/private/
+/geometry_results/
+/results/
+/stimulus_inventory.csv
+/tcc_example.json

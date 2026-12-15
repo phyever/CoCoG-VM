@@ -4,7 +4,7 @@ import csv
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
-from sensitivity import E2, E3
+from tools.sensitivity.sensitivity import E2, E3
 
 
 def plot(rows, output, metric=None):

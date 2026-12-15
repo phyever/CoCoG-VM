@@ -12,13 +12,13 @@ The [analysis guide](examples/sensitivity/README.md) covers image encoding, opti
 
 ```sh
 python -m pip install -r tools/requirements.txt matplotlib
-python tools/sensitivity_demo.py --output demo
-python tools/build_similarity.py --input demo/e2/features --output demo/e2.npz --mat
-python tools/sensitivity.py e2 --matrices demo/e2.npz --trials demo/e2/trials.csv --output demo/e2/results
-python tools/plot_sensitivity.py demo/e2/results/scores.csv demo/e2.pdf
-python tools/build_similarity.py --input demo/e3/features --output demo/e3.npz --mat
-python tools/sensitivity.py e3 --matrices demo/e3.npz --trials demo/e3/trials.csv --output demo/e3/results
-python tools/plot_sensitivity.py demo/e3/results/scores.csv demo/e3.pdf
+python -m examples.sensitivity.sensitivity_demo --output demo
+python -m tools.representations.build_similarity --input demo/e2/features --output demo/e2.npz --mat
+python -m tools.sensitivity.sensitivity e2 --matrices demo/e2.npz --trials demo/e2/trials.csv --output demo/e2/results
+python -m tools.sensitivity.plot_sensitivity demo/e2/results/scores.csv demo/e2.pdf
+python -m tools.representations.build_similarity --input demo/e3/features --output demo/e3.npz --mat
+python -m tools.sensitivity.sensitivity e3 --matrices demo/e3.npz --trials demo/e3/trials.csv --output demo/e3/results
+python -m tools.sensitivity.plot_sensitivity demo/e3/results/scores.csv demo/e3.pdf
 ```
 
 These Python scripts implement the supplementary Gaussian TCC checks. The demo uses simulated choices. The study's participant records, archived model inputs and original MATLAB fitting pipeline are not included. The real Experiment 2 analysis needs archived condition averages as well as CLIP distances.
@@ -26,6 +26,21 @@ These Python scripts implement the supplementary Gaussian TCC checks. The demo u
 ## Checking a morph wheel
 
 Use the [wheel screening example](examples/wheel_screening/README.md) to review neighboring similarities, abrupt changes, near duplicates, unusual images and circular ordering. The diagnostics use images or arrays only. They were developed after data collection and do not reconstruct the original screening thresholds.
+
+## Code map
+
+| Directory | Contents |
+|---|---|
+| [tools/stimuli](tools/stimuli) | Inventory and wheel screening |
+| [tools/representations](tools/representations) | Similarity matrices and MATLAB export |
+| [tools/sensitivity](tools/sensitivity) | Supplementary E2 and E3 analyses and plots |
+| [tools/tcc](tools/tcc) | Reference choice probabilities |
+| [examples/tcc](examples/tcc) | Synthetic transfer and geometry demos |
+| [examples/sensitivity](examples/sensitivity) | Reproducible demo inputs and study guide |
+| [modeling](modeling) | Status of the original study fitting code and input files |
+| [tests](tests) | Numerical and input validation tests |
+
+Run the module commands from the repository root. For the original flat scripts, use [version 2bf482f](https://github.com/phyever/CoCoG-VM/tree/2bf482f).
 
 ## Repository structure
 
@@ -48,16 +63,16 @@ The morph archive has 264 numbered wheel folders. Only 247 contain ten usable im
 From the repository root, create a CSV inventory of the numbered stimulus images:
 
 ```sh
-python tools/stimulus_inventory.py --output stimulus_inventory.csv --sha256
+python -m tools.stimuli.stimulus_inventory --output stimulus_inventory.csv --sha256
 ```
 
 The inventory uses repository-relative paths and checks that each wheel has one image at each index from 0 to 9. The optional SHA-256 column identifies exact file contents. The embedding-generated exemplar and state folders each contain the 70 object categories used in the formal Experiment 2 trials.
 
-`tools/tcc_choice.py` provides Gaussian and Gumbel (softmax) TCC choice probabilities for a supplied target-by-candidate similarity matrix and sensitivity parameter. It can be used to check model calculations on new similarity matrices. It contains no participant data or fitted parameters. The full study fitting pipeline is outside the scope of these utilities.
+`tools/tcc/tcc_choice.py` provides Gaussian and Gumbel (softmax) TCC choice probabilities for a supplied target-by-candidate similarity matrix and sensitivity parameter. It can be used to check model calculations on new similarity matrices. It contains no participant data or fitted parameters. The full study fitting pipeline is outside the scope of these utilities.
 
 ```sh
 python -m pip install -r tools/requirements.txt
-python -m unittest discover -s tools
+python -m unittest discover -s tests
 ```
 
 ### Example using synthetic responses
@@ -65,8 +80,8 @@ python -m unittest discover -s tools
 Run the end-to-end TCC example after installing the dependencies above:
 
 ```sh
-python tools/tcc_transfer_example.py --output tcc_example.json
-python tools/tcc_transfer_example.py --noise gumbel
+python -m examples.tcc.tcc_transfer_example --output tcc_example.json
+python -m examples.tcc.tcc_transfer_example --noise gumbel
 ```
 
 The script creates two ten-option conditions with different synthetic cosine
@@ -89,8 +104,8 @@ keep the similarity scale consistent across conditions for parameter transfer.
 ### Synthetic geometry sensitivity example
 
 ```sh
-python tools/tcc_geometry_example.py --outdir geometry_results
-python tools/tcc_geometry_example.py --noise gumbel --outdir geometry_results
+python -m examples.tcc.tcc_geometry_example --outdir geometry_results
+python -m examples.tcc.tcc_geometry_example --noise gumbel --outdir geometry_results
 ```
 
 The script holds sensitivity and the shared component of the cosine

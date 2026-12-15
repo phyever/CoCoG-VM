@@ -9,8 +9,8 @@ For existing embeddings, supply a directory containing `condition/object.npy` fi
 For images, install PyTorch, Pillow, safetensors and Transformers (tested with 4.57.6). Use the local `models/image_encoder` directory from h94/IP-Adapter revision 0859e80, containing the config and safetensors. No model download occurs inside the scripts. Use a separate output directory.
 
 ```sh
-python tools/build_similarity.py --input exemplar-state/v2_embedding_generated --encoder /path/to/image_encoder --output work/e2.npz --mat
-python tools/build_similarity.py --input morph --encoder /path/to/image_encoder --skip-empty --output work/e3.npz --mat
+python -m tools.representations.build_similarity --input exemplar-state/v2_embedding_generated --encoder /path/to/image_encoder --output work/e2.npz --mat
+python -m tools.representations.build_similarity --input morph --encoder /path/to/image_encoder --skip-empty --output work/e3.npz --mat
 ```
 
 The program computes cosine similarity of unit-normalized image embeddings, then takes an equal-weight mean of the ten-by-ten matrices within each set. Rows refer to targets and columns to possible responses. No cyclic recentering or scale conversion is performed. Expected counts are 140 wheels for E2 and 247 for E3. The E3 archive also contains 17 incomplete tool folders. Inspect the JSON log of zero-byte files skipped by explicit request. No quality threshold is applied.
@@ -42,11 +42,11 @@ The E3 subsamples reflect available records identifying the probed wheel. Partic
 ## 3. Run the study designs
 
 ```sh
-python tools/sensitivity.py e2 --matrices work/e2.npz --trials private/e2.csv --averages private/e2_averages --output work/e2
-python tools/sensitivity.py e3 --matrices work/e3.npz --trials private/e3.csv --output work/e3
-python tools/plot_sensitivity.py work/e2/scores.csv work/e2.pdf
-python tools/plot_sensitivity.py work/e3/scores.csv work/e3.pdf
-python tools/plot_sensitivity.py work/e3/scores.csv work/e3_cv.pdf --metric step_cv
+python -m tools.sensitivity.sensitivity e2 --matrices work/e2.npz --trials private/e2.csv --averages private/e2_averages --output work/e2
+python -m tools.sensitivity.sensitivity e3 --matrices work/e3.npz --trials private/e3.csv --output work/e3
+python -m tools.sensitivity.plot_sensitivity work/e2/scores.csv work/e2.pdf
+python -m tools.sensitivity.plot_sensitivity work/e3/scores.csv work/e3.pdf
+python -m tools.sensitivity.plot_sensitivity work/e3/scores.csv work/e3_cv.pdf --metric step_cv
 ```
 
 **E2.** Use the exact archived ten-by-ten cosine similarity matrices in exemplar.npy and state.npy under the averages directory. This override only changes the model inputs. CLIP distances for grouping still come from the image bundle. Omitting the override runs a different analysis with recomputed averages. Sorted object names are permuted with NumPy default_rng seed 20261214, then assigned cyclically to seven folds. Each participant's sensitivity is fitted on 60 objects in one condition and transferred to ten other objects in the paired condition, in both directions. The averages remain fixed across folds. Only behavioral trials are held out. Wheels are split by mean distance over the 45 unique pairs.
@@ -63,7 +63,7 @@ python tools/plot_sensitivity.py work/e3/scores.csv work/e3_cv.pdf --metric step
 ## Tests
 
 ```sh
-python -m unittest discover -s tools
+python -m unittest discover -s tests
 ```
 
 Tests include a Gaussian probability cross-check, fold balance, separation of held-out objects, odd group sizes, indexing errors and matrix ordering. The supplementary scripts do not implement the original five-model comparison.

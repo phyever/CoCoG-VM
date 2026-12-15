@@ -3,8 +3,8 @@ import argparse
 import csv
 from pathlib import Path
 import numpy as np
-from sensitivity import E2, E3
-from tcc_choice import choice_probabilities
+from tools.sensitivity.sensitivity import E2, E3
+from tools.tcc.tcc_choice import choice_probabilities
 
 
 def generate(root, exp2):
