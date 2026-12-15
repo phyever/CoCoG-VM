@@ -6,6 +6,23 @@ A dataset for visual memory research built on the CoCoG image families.
 
 This repository contains image families and related state/exemplar data organized for visual memory experiments. The data are arranged into semantic categories and morph families to support stimulus selection and controlled comparisons.
 
+## Similarity matrices and sensitivity analyses
+
+The [analysis guide](examples/sensitivity/README.md) covers image encoding, optional CoCoG-2 concept projections, cosine matrices, MATLAB export, Experiment 2 object folds and Experiment 3 cross-set predictions. Start with a synthetic run from the repository root:
+
+```sh
+python -m pip install -r tools/requirements.txt matplotlib
+python tools/sensitivity_demo.py --output demo
+python tools/build_similarity.py --input demo/e2/features --output demo/e2.npz --mat
+python tools/sensitivity.py e2 --matrices demo/e2.npz --trials demo/e2/trials.csv --output demo/e2/results
+python tools/plot_sensitivity.py demo/e2/results/scores.csv demo/e2.pdf
+python tools/build_similarity.py --input demo/e3/features --output demo/e3.npz --mat
+python tools/sensitivity.py e3 --matrices demo/e3.npz --trials demo/e3/trials.csv --output demo/e3/results
+python tools/plot_sensitivity.py demo/e3/results/scores.csv demo/e3.pdf
+```
+
+These Python scripts implement the supplementary Gaussian TCC checks. The demo uses simulated choices. The study's participant records, archived model inputs and original MATLAB fitting pipeline are not included. The real Experiment 2 analysis needs archived condition averages as well as CLIP distances.
+
 ## Checking a morph wheel
 
 Use the [wheel screening example](examples/wheel_screening/README.md) to review neighboring similarities, abrupt changes, near duplicates, unusual images and circular ordering. The diagnostics use images or arrays only. They were developed after data collection and do not reconstruct the original screening thresholds.
