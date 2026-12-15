@@ -25,12 +25,16 @@ def inventory(root, hashes=False):
         if not wheels:
             issues.append(f"{collection}: no image wheels found")
         for wheel, paths in wheels.items():
+            empty = sorted(p.name for p in paths if not p.stat().st_size)
+            if empty:
+                print(f"{wheel.relative_to(root)}: empty files {empty}", file=sys.stderr)
             indices = sorted(int(path.stem) for path in paths)
             if indices != list(range(10)):
                 issues.append(f"{wheel.relative_to(root)}: expected image indices 0–9; found {indices}")
             for path in sorted(paths, key=lambda p: (int(p.stem), p.name)):
                 rows.append(dict(collection=collection, wheel=wheel.relative_to(root).as_posix(),
                                  image_index=int(path.stem), path=path.relative_to(root).as_posix(),
+                                 bytes=path.stat().st_size,
                                  sha256=hashlib.sha256(path.read_bytes()).hexdigest() if hashes else ""))
     return rows, issues
 
@@ -43,10 +47,11 @@ def main():
     args = parser.parse_args()
     rows, issues = inventory(args.root.resolve(), args.sha256)
     with args.output.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=("collection", "wheel", "image_index", "path", "sha256"))
+        writer = csv.DictWriter(stream, fieldnames=("collection", "wheel", "image_index", "path", "bytes", "sha256"))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"{len(rows)} images in {len({row['wheel'] for row in rows})} wheels")
+    print(f"{len(rows)} paths in {len({row['wheel'] for row in rows})} folders, "
+          f"{sum(row['bytes'] == 0 for row in rows)} empty files")
     for issue in issues:
         print(issue, file=sys.stderr)
     return bool(issues)

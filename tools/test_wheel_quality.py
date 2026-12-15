@@ -1,7 +1,9 @@
 import unittest
 import numpy as np
 from wheel_quality import assess, distances, fidelity
-from screen_morph_wheels import demos
+from screen_morph_wheels import demos, image_paths
+from tempfile import TemporaryDirectory
+from pathlib import Path
 
 
 class WheelTests(unittest.TestCase):
@@ -41,6 +43,20 @@ class WheelTests(unittest.TestCase):
     def test_fidelity(self):
         x = self.x[:,:2]
         np.testing.assert_allclose(fidelity(x, x*[1,-1]), [1,-1])
+
+    def test_mixed_image_formats(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i in range(10):
+                (root / (str(i) + (".jpg" if i < 6 else ".png"))).write_bytes(b"test")
+            self.assertEqual([int(p.stem) for p in next(image_paths(root))[1]], list(range(10)))
+            (root/"6.jpg").write_bytes(b"test")
+            with self.assertRaises(ValueError):
+                list(image_paths(root))
+            (root/"6.jpg").write_bytes(b"")
+            skipped = {}
+            self.assertEqual(list(image_paths(root, skipped)), [])
+            self.assertEqual(skipped, {".": ["6.jpg"]})
 
     def test_bad_inputs(self):
         for x in [np.zeros((10,3)), self.x[:-1], self.x*np.nan]:

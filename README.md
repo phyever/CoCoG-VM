@@ -21,6 +21,8 @@ Use the [wheel screening example](examples/wheel_screening/README.md) to review 
 
 ## Usage notes
 
+The morph archive has 264 numbered wheel folders. Only 247 contain ten usable images. In the tool set, 17 of 43 folders contain zero-byte placeholders (164 empty files in total). The Experiment 3e task used the 26 complete tool wheels. The inventory reports file sizes and warns about empty files. To inspect the usable wheels, explicitly pass `--skip-empty` in image mode and review `skipped_empty` in the summary.
+
 - This repository is large and may take time to clone and push.
 - Consider Git LFS if you plan to add large binary assets.
 

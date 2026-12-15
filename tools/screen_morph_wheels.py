@@ -22,19 +22,33 @@ def demos():
         yield name, v
 
 
-def images(root, encoder):
+def image_paths(root, skipped=None):
+    formats = {".png", ".jpg", ".jpeg", ".webp"}
+    files = [p for p in root.rglob("*") if p.suffix.lower() in formats and p.is_file()]
+    for folder in sorted({p.parent for p in files}):
+        paths = [p for p in files if p.parent == folder and p.stem.isdigit()]
+        empty = sorted(p.name for p in paths if not p.stat().st_size)
+        if empty:
+            if skipped is None:
+                raise ValueError(f"Empty image files in {folder}: {empty}")
+            skipped[folder.relative_to(root).as_posix()] = empty
+            continue
+        if sorted(int(p.stem) for p in paths) != list(range(10)):
+            raise ValueError(f"Expected one image per index 0 through 9: {folder}")
+        yield folder, sorted(paths, key=lambda p: int(p.stem))
+
+
+def images(root, encoder, skipped=None):
     from PIL import Image
     import torch
     from transformers import CLIPImageProcessor, CLIPVisionModelWithProjection
     model = CLIPVisionModelWithProjection.from_pretrained(
         encoder, local_files_only=True, use_safetensors=True).eval()
     processor = CLIPImageProcessor()
-    for folder in sorted({p.parent for p in root.rglob("*.jpg")}):
-        if {p.name for p in folder.glob("*.jpg")} != {f"{i}.jpg" for i in I}:
-            raise ValueError(f"Expected 0.jpg through 9.jpg: {folder}")
+    for folder, paths in image_paths(root, skipped):
         batch = []
-        for i in I:
-            with Image.open(folder/f"{i}.jpg") as im:
+        for path in paths:
+            with Image.open(path) as im:
                 batch.append(im.convert("RGB"))
         with torch.inference_mode():
             pixels = processor(images=batch, return_tensors="pt").pixel_values
@@ -73,8 +87,10 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--config", type=Path)
     parser.add_argument("--plot", action="store_true")
+    parser.add_argument("--skip-empty", action="store_true", help="Log and skip wheels containing zero-byte files")
     args = parser.parse_args()
     settings = json.loads(args.config.read_text()) if args.config else {}
+    skipped = {}
     if args.demo:
         if args.kind != "embedding":
             parser.error("Demo uses embeddings.")
@@ -82,7 +98,7 @@ def main():
     elif args.kind == "images":
         if not args.encoder:
             parser.error("Supply --encoder with a local CLIP checkpoint.")
-        wheels = images(args.input, args.encoder)
+        wheels = images(args.input, args.encoder, skipped if args.skip_empty else None)
     else:
         def arrays():
             for p in sorted(args.input.rglob("*.npy")):
@@ -104,7 +120,7 @@ def main():
     write_csv(out/"flags.csv", flags, ["wheel","reason","indices","value"])
     write_csv(out/"steps.csv", steps, list(steps[0]))
     summary = dict(wheels=len(metrics), flagged=sum(m["flags"] > 0 for m in metrics),
-                   demo=args.demo, kind=args.kind, thresholds=settings)
+                   demo=args.demo, kind=args.kind, thresholds=settings, skipped_empty=skipped)
     (out/"summary.json").write_text(json.dumps(summary, indent=2))
     print(summary)
 

@@ -18,12 +18,12 @@ Use one numeric NumPy .npy file per wheel under an input directory. Index images
 ```sh
 python tools/screen_morph_wheels.py --input embeddings --kind embedding --output results/features
 python tools/screen_morph_wheels.py --input matrices --kind similarity --output results/matrices
-python tools/screen_morph_wheels.py --input morph --kind images --encoder /path/to/image_encoder --output results/images
+python tools/screen_morph_wheels.py --input morph --kind images --skip-empty --encoder /path/to/image_encoder --output results/images
 ```
 
 - Embeddings have ten rows, one nonzero vector per image. The program normalizes each row before computing cosine similarity.
 - Similarity and distance inputs are symmetric 10-by-10 cosine matrices with diagonals of one and zero, respectively. Distances equal one minus similarity.
-- Image mode reads folders containing 0.jpg through 9.jpg. It needs Pillow, PyTorch, Transformers and safetensors. Use the local CLIP vision checkpoint from h94/IP-Adapter, revision 0859e80, models/image_encoder, with the default Transformers 4.57.6 CLIPImageProcessor. This is the encoder used for retrospective checks. The code does not download weights.
+- Image mode reads folders containing one file per index 0 through 9 (JPEG, PNG or WebP, including mixed formats). It needs Pillow, PyTorch, Transformers and safetensors. Use the local CLIP vision checkpoint from h94/IP-Adapter, revision 0859e80, models/image_encoder, with the default Transformers 4.57.6 CLIPImageProcessor. This is the encoder used for retrospective checks. The code does not download weights.
 - The Python helper `wheel_quality.fidelity(target, observed)` computes Pearson correlations separately for two matched concept axes using two 10-by-2 coordinate arrays. A constant axis gives None. This optional check requires actual intended coordinates.
 
 ## Interpreting the reports
